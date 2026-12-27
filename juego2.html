@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Volante 2027</title>
+<style>
+  body {
+    margin: 0; overflow: hidden; background: radial-gradient(circle at bottom, #1b2735 0%, #090a0f 100%);
+    color: white; font-family: 'Segoe UI', sans-serif; touch-action: none; user-select: none;
+  }
+  #startScreen, #modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: flex;
+    flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; z-index: 20;
+  }
+  #modal { display: none; }
+  .card {
+    background: linear-gradient(135deg, #ffd700, #ff8c00); color: #111;
+    padding: 30px; border-radius: 20px; max-width: 340px;
+  }
+  button {
+    padding: 15px 30px; font-size: 18px; font-weight: bold; border: none;
+    border-radius: 50px; background: #ffd700; color: #111; cursor: pointer; margin-top: 15px;
+  }
+  #ui { position: absolute; top: 15px; width: 100%; text-align: center; font-size: 20px; font-weight: bold; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<div id="startScreen">
+  <h1>🥂 Atrapa tus deseos 2027</h1>
+  <p>Inclina tu celular a la izquierda o derecha para mover la copa.</p>
+  <button onclick="startGame()">¡Empezar a jugar!</button>
+</div>
+
+<div id="ui">Deseos: <span id="score">0</span> / 5</div>
+<canvas id="gameCanvas"></canvas>
+
+<div id="modal">
+  <div class="card">
+    <h1>🎉 ¡Feliz 2027! 🎉</h1>
+    <p>Atrapaste toda la buena vibra para este nuevo año. ¡Un abrazo enorme a la distancia!</p>
+    <button style="background:#111; color:#ffd700;" onclick="location.reload()">Jugar otra vez</button>
+  </div>
+</div>
+
+<script>
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  let score = 0, gameRunning = false, tiltX = 0;
+  const player = { x: canvas.width / 2, y: canvas.height - 80 };
+  const items = [];
+  const goodEmojis = ['✈️', '💰', '❤️', '✨', '🥂'];
+
+  function startGame() {
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      DeviceOrientationEvent.requestPermission().then(res => {
+        if (res === 'granted') window.addEventListener('deviceorientation', handleTilt);
+      }).catch(console.error);
+    } else {
+      window.addEventListener('deviceorientation', handleTilt);
+    }
+    document.getElementById('startScreen').style.display = 'none';
+    gameRunning = true;
+    setInterval(spawnItem, 750);
+    update();
+  }
+
+  function handleTilt(e) {
+    if (e.gamma !== null) tiltX = e.gamma; // Inclinación izquierda/derecha (-90 a 90)
+  }
+
+  // Respaldo táctil/mouse
+  window.addEventListener('touchmove', e => { player.x = e.touches[0].clientX; });
+  window.addEventListener('mousemove', e => { if(gameRunning) player.x = e.clientX; });
+
+  function spawnItem() {
+    if (!gameRunning) return;
+    const isBad = Math.random() < 0.25;
+    items.push({
+      x: Math.random() * (canvas.width - 40) + 20, y: -30,
+      speed: 3 + Math.random() * 2.5,
+      emoji: isBad ? '🤯' : goodEmojis[Math.floor(Math.random() * goodEmojis.length)],
+      isBad
+    });
+  }
+
+  function update() {
+    if (!gameRunning) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Mover copa según inclinación
+    player.x += tiltX * 0.45;
+    player.x = Math.max(30, Math.min(canvas.width - 30, player.x));
+
+    ctx.font = '50px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('🥂', player.x, player.y);
+
+    for (let i = items.length - 1; i >= 0; i--) {
+      let it = items[i];
+      it.y += it.speed;
+      ctx.font = '35px Arial';
+      ctx.fillText(it.emoji, it.x, it.y);
+
+      if (Math.hypot(player.x - it.x, player.y - it.y) < 45) {
+        score = it.isBad ? Math.max(0, score - 1) : score + 1;
+        document.getElementById('score').innerText = score;
+        items.splice(i, 1);
+        if (score >= 5) {
+          gameRunning = false;
+          document.getElementById('modal').style.display = 'flex';
+        }
+        continue;
+      }
+      if (it.y > canvas.height + 40) items.splice(i, 1);
+    }
+    requestAnimationFrame(update);
+  }
+</script>
+</body>
+</html>

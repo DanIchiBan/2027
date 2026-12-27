@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Pide un deseo 2027</title>
+<style>
+  body {
+    margin: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center;
+    align-items: center; background: #050505; color: white; font-family: 'Segoe UI', sans-serif;
+    text-align: center; transition: background 1.5s, color 1.5s; user-select: none;
+  }
+  .candle-box { position: relative; height: 180px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+  #flame {
+    width: 26px; height: 45px; background: radial-gradient(circle at bottom, #fff, #ffd700 40%, #ff4500 90%);
+    border-radius: 50% 50% 20% 20%; box-shadow: 0 0 35px #ff8c00, 0 0 70px #ffd700;
+    transform-origin: bottom center; transition: transform 0.05s, opacity 0.3s;
+  }
+  .wax { width: 40px; height: 110px; background: linear-gradient(90deg, #e2e8f0, #cbd5e1); border-radius: 6px; margin-top: 4px; }
+  button {
+    padding: 15px 30px; font-size: 18px; font-weight: bold; border: none;
+    border-radius: 50px; background: #ffd700; color: #111; cursor: pointer; margin-top: 20px;
+  }
+  #wishMessage { display: none; max-width: 320px; padding: 20px; animation: fadeIn 1.5s; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<div id="intro">
+  <h1>🕯️ Pide tu deseo para el 2027</h1>
+  <p>Enciende la vela y sopla directo al micrófono de tu celular para apagarla.</p>
+  <button onclick="startMic()">Encender vela</button>
+</div>
+
+<div id="stage" style="display:none;">
+  <p id="instruction" style="color:#cbd5e1; margin-bottom:40px;">Sopla fuerte hacia el micrófono...</p>
+  <div class="candle-box" onmousedown="manualBlow()" ontouchstart="manualBlow()">
+    <div id="flame"></div>
+    <div class="wax"></div>
+  </div>
+  <p style="font-size:12px; color:#64748b; margin-top:30px;">(O toca la llama si no activaste el micrófono)</p>
+</div>
+
+<div id="wishMessage">
+  <h1 style="font-size: 34px; color: #b45309;">✨ ¡Deseo enviado! ✨</h1>
+  <p style="font-size: 18px; line-height: 1.5;">Que todo lo que pediste se te cumpla este 2027. Te mando un abrazo enorme y mis mejores deseos.</p>
+  <button style="background:#111; color:#ffd700;" onclick="location.reload()">Volver a encender</button>
+</div>
+
+<script>
+  let blowPower = 0, blownOut = false;
+
+  async function startMic() {
+    document.getElementById('intro').style.display = 'none';
+    document.getElementById('stage').style.display = 'block';
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const source = audioCtx.createMediaStreamSource(stream);
+      const analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      source.connect(analyser);
+      const data = new Uint8Array(analyser.frequencyBinCount);
+
+      function detectBlow() {
+        if (blownOut) return;
+        analyser.getByteFrequencyData(data);
+        // El soplido genera frecuencias bajas muy altas
+        let lowFreqAvg = (data[0] + data[1] + data[2] + data[3]) / 4;
+        const flame = document.getElementById('flame');
+
+        if (lowFreqAvg > 130) {
+          blowPower += 3;
+          flame.style.transform = `skewX(${(Math.random()-0.5)*50}deg) scaleY(${Math.max(0.3, 1 - blowPower/100)})`;
+          if (blowPower >= 100) extinguish();
+        } else {
+          blowPower = Math.max(0, blowPower - 1);
+          flame.style.transform = `skewX(${Math.sin(Date.now()/150)*4}deg) scaleY(1)`;
+        }
+        requestAnimationFrame(detectBlow);
+      }
+      detectBlow();
+    } catch (err) {
+      document.getElementById('instruction').innerText = "Toca la llama para apagarla y pedir tu deseo";
+    }
+  }
+
+  function manualBlow() {
+    if (!blownOut) extinguish();
+  }
+
+  function extinguish() {
+    blownOut = true;
+    document.getElementById('flame').style.opacity = '0';
+    setTimeout(() => {
+      document.getElementById('stage').style.display = 'none';
+      document.body.style.background = '#fefce8';
+      document.body.style.color = '#1e293b';
+      document.getElementById('wishMessage').style.display = 'block';
+    }, 500);
+  }
+</script>
+</body>
+</html>

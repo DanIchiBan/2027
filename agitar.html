@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Descorcha el 2027</title>
+<style>
+  body {
+    margin: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center;
+    align-items: center; background: #0f172a; color: white; font-family: 'Segoe UI', sans-serif;
+    text-align: center; overflow: hidden; user-select: none;
+  }
+  #bottle { font-size: 110px; transition: transform 0.1s; cursor: pointer; }
+  .bar-container {
+    width: 240px; height: 22px; background: #334155; border-radius: 15px;
+    overflow: hidden; margin: 20px auto; border: 2px solid #ffd700;
+  }
+  #bar { width: 0%; height: 100%; background: linear-gradient(90deg, #f59e0b, #fde047); transition: width 0.1s; }
+  button {
+    padding: 15px 30px; font-size: 18px; font-weight: bold; border: none;
+    border-radius: 50px; background: #ffd700; color: #111; cursor: pointer;
+  }
+  #celebration {
+    display: none; position: fixed; inset: 0; background: radial-gradient(circle, #fef08a, #ca8a04);
+    color: #111; flex-direction: column; justify-content: center; align-items: center; padding: 30px;
+  }
+</style>
+</head>
+<body>
+
+<div id="setup">
+  <h1>🍾 ¡Hora de brindar!</h1>
+  <p>Activa el sensor y agita tu celular para descorchar el 2027.</p>
+  <button onclick="initShake()">Activar y empezar</button>
+</div>
+
+<div id="game" style="display:none;">
+  <h2>¡Agita tu teléfono con fuerza!</h2>
+  <div id="bottle" onclick="addPressure(12)">🍾</div>
+  <div class="bar-container"><div id="bar"></div></div>
+  <p style="font-size:13px; color:#94a3b8;">(También puedes tocar la botella rápido)</p>
+</div>
+
+<div id="celebration">
+  <div style="font-size: 80px;">🥂✨🎉</div>
+  <h1 style="font-size: 36px; margin: 10px 0;">¡SALUD POR EL 2027!</h1>
+  <p style="font-size: 18px; max-width: 320px;">Que este año esté lleno de motivos para celebrar, éxitos y mucha salud. ¡Un abrazo enorme!</p>
+  <button style="background:#111; color:#ffd700; margin-top:20px;" onclick="location.reload()">Repetir</button>
+</div>
+
+<script>
+  let pressure = 0, lastX = 0, lastY = 0, lastZ = 0;
+
+  function initShake() {
+    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+      DeviceMotionEvent.requestPermission().then(res => {
+        if (res === 'granted') window.addEventListener('devicemotion', handleMotion);
+      }).catch(console.error);
+    } else {
+      window.addEventListener('devicemotion', handleMotion);
+    }
+    document.getElementById('setup').style.display = 'none';
+    document.getElementById('game').style.display = 'block';
+  }
+
+  function handleMotion(e) {
+    const acc = e.accelerationIncludingGravity;
+    if (!acc) return;
+    const delta = Math.abs(acc.x - lastX) + Math.abs(acc.y - lastY) + Math.abs(acc.z - lastZ);
+    if (delta > 22) {
+      addPressure(8);
+      const b = document.getElementById('bottle');
+      b.style.transform = `rotate(${(Math.random()-0.5)*40}deg) scale(1.1)`;
+      setTimeout(() => b.style.transform = 'rotate(0deg) scale(1)', 100);
+    }
+    lastX = acc.x; lastY = acc.y; lastZ = acc.z;
+  }
+
+  function addPressure(amount) {
+    pressure = Math.min(100, pressure + amount);
+    document.getElementById('bar').style.width = pressure + '%';
+    if (pressure >= 100) {
+      if (navigator.vibrate) navigator.vibrate([200, 100, 300]);
+      document.getElementById('celebration').style.display = 'flex';
+    }
+  }
+</script>
+</body>
+</html>
