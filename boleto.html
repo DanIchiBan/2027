@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Tu Boleto para el 2027</title>
+<style>
+  body {
+    margin: 0; height: 100vh; display: flex; flex-direction: column;
+    justify-content: center; align-items: center;
+    background: #121212; color: white; font-family: 'Segoe UI', sans-serif;
+    touch-action: none; user-select: none;
+  }
+  h2 { margin-bottom: 15px; font-weight: 300; letter-spacing: 1px; text-align: center; }
+  .ticket-container {
+    position: relative; width: 320px; height: 420px;
+    border-radius: 20px; overflow: hidden;
+    box-shadow: 0 15px 35px rgba(255, 215, 0, 0.25);
+  }
+  .secret-message {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(135deg, #fff8e7, #ffe4b5); color: #222;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    padding: 25px; box-sizing: border-box; text-align: center;
+  }
+  .secret-message h1 { color: #d4af37; font-size: 32px; margin: 0 0 10px 0; }
+  .secret-message p { font-size: 16px; line-height: 1.5; }
+  canvas {
+    position: absolute; top: 0; left: 0; cursor: crosshair;
+  }
+</style>
+</head>
+<body>
+
+<h2>✨ Rasca el boleto con tu dedo ✨</h2>
+
+<div class="ticket-container">
+  <div class="secret-message">
+    <h1>¡FELIZ 2027!</h1>
+    <p><strong>Tu predicción para este año:</strong><br>Nuevas aventuras, mucha salud y motivos de sobra para brindar.</p>
+    <p>Gracias por ser parte de mi vida, incluso a la distancia. ¡Un abrazo fuerte!</p>
+    <p><em>- DAN</em></p>
+  </div>
+  <canvas id="scratchCanvas" width="320" height="420"></canvas>
+</div>
+
+<script>
+  const canvas = document.getElementById('scratchCanvas');
+  const ctx = canvas.getContext('2d');
+  let isDrawing = false;
+
+  // Pintar capa dorada
+  const grad = ctx.createLinearGradient(0, 0, 320, 420);
+  grad.addColorStop(0, '#d4af37');
+  grad.addColorStop(0.5, '#f9e596');
+  grad.addColorStop(1, '#aa8018');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 320, 420);
+
+  // Texto encima de la capa dorada
+  ctx.fillStyle = '#5c4308';
+  ctx.font = 'bold 24px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('BOLETO DORADO', 160, 190);
+  ctx.font = '16px sans-serif';
+  ctx.fillText('2027', 160, 220);
+
+  function scratch(x, y) {
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.beginPath();
+    ctx.arc(x, y, 28, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    return { x: clientX - rect.left, y: clientY - rect.top };
+  }
+
+  canvas.addEventListener('mousedown', () => isDrawing = true);
+  canvas.addEventListener('mouseup', () => isDrawing = false);
+  canvas.addEventListener('mousemove', e => {
+    if (!isDrawing) return;
+    const pos = getPos(e);
+    scratch(pos.x, pos.y);
+  });
+
+  canvas.addEventListener('touchstart', e => { isDrawing = true; const pos = getPos(e); scratch(pos.x, pos.y); });
+  canvas.addEventListener('touchend', () => isDrawing = false);
+  canvas.addEventListener('touchmove', e => {
+    if (!isDrawing) return;
+    const pos = getPos(e);
+    scratch(pos.x, pos.y);
+  });
+</script>
+</body>
+</html>
