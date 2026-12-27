@@ -6,82 +6,35 @@
 <title>Pide un deseo Carolina - 2027</title>
 <style>
   body { 
-    margin: 0; 
-    height: 100vh; 
-    display: flex; 
-    flex-direction: column; 
-    justify-content: center; 
-    align-items: center; 
-    background: #0a0604; /* Tono oscuro cálido que combina con la madera */
-    color: white; 
-    font-family: 'Segoe UI', sans-serif; 
-    text-align: center; 
-    transition: background 1.5s, color 1.5s; 
-    user-select: none; 
-    overflow: hidden;
+    margin: 0; height: 100vh; display: flex; flex-direction: column; 
+    justify-content: center; align-items: center; background: #0a0604; 
+    color: white; font-family: 'Segoe UI', sans-serif; text-align: center; 
+    transition: background 1.5s, color 1.5s; user-select: none; overflow: hidden;
   }
-
-  /* Contenedor que mantiene la proporción exacta de tu foto */
   .cake-container {
-    position: relative;
-    width: 92vw;
-    max-width: 380px;
-    margin: 0 auto;
-    border-radius: 18px;
-    overflow: hidden;
-    box-shadow: 0 15px 40px rgba(0,0,0,0.8);
+    position: relative; width: 92vw; max-width: 380px; margin: 0 auto;
+    border-radius: 18px; overflow: hidden; box-shadow: 0 15px 40px rgba(0,0,0,0.8);
   }
-
-  .cake-img {
-    width: 100%;
-    height: auto;
-    display: block;
-  }
-
-  /* Llamas proporcionadas al tamaño de las 46 velas */
+  .cake-img { width: 100%; height: auto; display: block; }
   .flame {
-    position: absolute;
-    width: 7px;
-    height: 14px;
+    position: absolute; width: 7px; height: 14px;
     background: radial-gradient(circle at bottom, #fff 10%, #ffd700 45%, #ff4500 90%);
-    border-radius: 50% 50% 20% 20%;
-    box-shadow: 0 0 8px #ff8c00, 0 0 16px #ffd700;
-    transform-origin: bottom center;
-    /* Desplaza la llama para que su base toque justo el pabilo */
-    transform: translate(-50%, -95%);
-    transition: opacity 0.4s;
-    pointer-events: none;
+    border-radius: 50% 50% 20% 20%; box-shadow: 0 0 8px #ff8c00, 0 0 16px #ffd700;
+    transform-origin: bottom center; transform: translate(-50%, -95%);
+    transition: opacity 0.4s; pointer-events: none;
   }
-
   button { 
-    padding: 15px 30px; 
-    font-size: 18px; 
-    font-weight: bold; 
-    border: none; 
-    border-radius: 50px; 
-    background: #ffd700; 
-    color: #111; 
-    cursor: pointer; 
-    margin-top: 20px; 
+    padding: 15px 30px; font-size: 18px; font-weight: bold; border: none; 
+    border-radius: 50px; background: #ffd700; color: #111; cursor: pointer; margin-top: 20px; 
   }
-
-  #wishMessage { 
-    display: none; 
-    max-width: 320px; 
-    padding: 20px; 
-    animation: fadeIn 1.5s; 
-  }
-
-  @keyframes fadeIn { 
-    from { opacity: 0; transform: translateY(20px); } 
-    to { opacity: 1; transform: translateY(0); } 
-  }
+  #wishMessage { display: none; max-width: 320px; padding: 20px; animation: fadeIn 1.5s; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 </style>
 </head>
 <body>
 
 <div id="intro">
-  <h1>🕯️ ¿Qué deseas?</h1>
+  <h1>🕯️ Pide tu deseo para el 2027</h1>
   <p>Enciende las velas y sopla directo al micrófono de tu celular para apagarlas.</p>
   <button onclick="startMic()">Encender velas</button>
 </div>
@@ -90,7 +43,6 @@
   <p id="instruction" style="color:#cbd5e1; margin-bottom:15px;">Sopla fuerte hacia el micrófono...</p>
   
   <div class="cake-container" id="cakeBox" onmousedown="manualBlow()" ontouchstart="manualBlow()">
-    <!-- Asegúrate de que tu imagen se llame pastel.jpg -->
     <img src="pastel.jpg" alt="Pastel de Carolina" class="cake-img">
   </div>
 
@@ -101,115 +53,23 @@
   <h1 style="font-size: 34px; color: #b45309;">✨ ¡Deseo enviado! ✨</h1>
   <p style="font-size: 18px; line-height: 1.5;">Que todo lo que pediste se te cumpla este 2027, Carolina. Te mando un abrazo enorme y mis mejores deseos.</p>
   <button style="background:#111; color:#ffd700;" onclick="resetCandle()">Volver a encender</button>
-
+  <!-- Diagnóstico temporal de audio -->
+  <p id="audioDebug" style="font-size:12px; color:#dc2626; margin-top:12px;"></p>
 </div>
 
+<audio id="audio0" src="porra1.mp3" preload="auto"></audio>
+<audio id="audio1" src="porra2.mp3" preload="auto"></audio>
+<audio id="audio2" src="porra3.mp3" preload="auto"></audio>
+
 <script>
-  let blowPower = 0, blownOut = false;
-
-
-  
-  // Lista de tus 3 audios en orden y contador
-  const audios = [
-    new Audio('porra1.mp3'),
-    new Audio('porra2.mp3'),
-    new Audio('porra3.mp3')
-  ];
+  let blowPower = 0;
+  let blownOut = false;
+  let micStarted = false;
   let currentAudioIndex = 0;
 
-  async function startMic() {
-    // Desbloquea los 3 audios en iPhone/Android con el primer toque
-    audios.forEach(audio => {
-      audio.play().then(() => { audio.pause(); audio.currentTime = 0; }).catch(() => {});
-    });
-
-    document.getElementById('intro').style.display = 'none';
-    document.getElementById('stage').style.display = 'block';
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const source = audioCtx.createMediaStreamSource(stream);
-      const analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 256;
-      source.connect(analyser);
-      const data = new Uint8Array(analyser.frequencyBinCount);
-      const flames = document.querySelectorAll('.flame');
-
-      function detectBlow() {
-        if (blownOut) return;
-        analyser.getByteFrequencyData(data);
-        let lowFreqAvg = (data[0] + data[1] + data[2] + data[3]) / 4;
-
-        if (lowFreqAvg > 130) {
-          blowPower += 3;
-          flames.forEach(flame => {
-            flame.style.transform = `translate(-50%, -95%) skewX(${(Math.random()-0.5)*50}deg) scaleY(${Math.max(0.3, 1 - blowPower/100)})`;
-          });
-          if (blowPower >= 100) extinguish();
-        } else {
-          blowPower = Math.max(0, blowPower - 1);
-          flames.forEach((flame, index) => {
-            flame.style.transform = `translate(-50%, -95%) skewX(${Math.sin(Date.now()/150 + index)*6}deg) scaleY(1)`;
-          });
-        }
-        requestAnimationFrame(detectBlow);
-      }
-      detectBlow();
-    } catch (err) {
-      document.getElementById('instruction').innerText = "Toca el pastel para apagar las velas y pedir tu deseo";
-    }
-  }
-
-  function manualBlow() { if (!blownOut) extinguish(); }
-
-  function extinguish() {
-    blownOut = true;
-    document.querySelectorAll('.flame').forEach(flame => flame.style.opacity = '0');
-
-    // Reproduce el audio que toca en esta ronda y avanza al siguiente
-    const sound = audios[currentAudioIndex];
-    sound.currentTime = 0;
-    sound.volume = 1.0;
-    sound.play().catch(() => {});
-    currentAudioIndex = (currentAudioIndex + 1) % audios.length;
-
-    setTimeout(() => {
-      document.getElementById('stage').style.display = 'none';
-      document.body.style.background = '#fefce8';
-      document.body.style.color = '#1e293b';
-      document.getElementById('wishMessage').style.display = 'block';
-    }, 600);
-  }
-
-  // Vuelve a encender las velas sin recargar la página ni perder el turno del audio
-  function resetCandle() {
-    audios.forEach(a => { a.pause(); a.currentTime = 0; });
-
-    blownOut = false;
-    blowPower = 0;
-    document.body.style.background = '#0a0604';
-    document.body.style.color = 'white';
-    document.getElementById('wishMessage').style.display = 'none';
-    document.getElementById('stage').style.display = 'block';
-
-    // Restaura opacidad Y altura original de cada llama
-    document.querySelectorAll('.flame').forEach(flame => {
-      flame.style.opacity = '1';
-      flame.style.transform = 'translate(-50%, -95%) scaleY(1)';
-    });
-
-    if (resumeBlowDetection) resumeBlowDetection();
-  }
-
-
-
-
-
-  // Genera automáticamente las 46 llamas siguiendo el círculo exacto de tu pastel
   function createFlames() {
     const box = document.getElementById('cakeBox');
-    
-    // Coordenadas exactas [X%, Y%] de las 48 velas en la imagen original
+    // PEGA AQUÍ TUS COORDENADAS CALIBRADAS SI YA LAS TIENES
 const velas = [
   [11.7, 37.4], [10.5, 41], [13.7, 35], [16, 32.3], [18.6, 30.1], [21.4, 28.1], [24.7, 26.3], [28.6, 25.1], [32.9, 23.3], [36.6, 22.4], [41, 22.1], [45.9, 21.5], [50, 21.4], [54.7, 21.6], [58.9, 22.4], [63.5, 22.8], [67.7, 23.7], [71.5, 25.1], [75.4, 26.7], [78.8, 28.2], [82, 30.1], [84.4, 32.8], [87.1, 34.7], [89.2, 37.6], [90.1, 40.5], [91.5, 43.6], [91.3, 46.4], [89.9, 49], [88.5, 50.9], [85.7, 54.6], [82.1, 57.6], [78.4, 60.2], [73.6, 62.7], [68.4, 63.9], [62.8, 65.5], [57, 66.3], [50.7, 66.6], [44.8, 65.9], [38.7, 65.5], [33.2, 64.1], [28, 62.2], [23.5, 59.8], [20.5, 57.8], [17.4, 55.5], [14.2, 52.5], [12.1, 49.7], [10.7, 44.7], [10.7, 46.9]
 ];
@@ -223,14 +83,16 @@ const velas = [
     });
   }
 
-
   createFlames();
 
   async function startMic() {
     document.getElementById('intro').style.display = 'none';
     document.getElementById('stage').style.display = 'block';
+    if (micStarted) return;
+
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      micStarted = true;
       const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       const source = audioCtx.createMediaStreamSource(stream);
       const analyser = audioCtx.createAnalyser();
@@ -239,8 +101,15 @@ const velas = [
       const data = new Uint8Array(analyser.frequencyBinCount);
       const flames = document.querySelectorAll('.flame');
 
+      // El bucle NUNCA muere; simplemente ignora el micrófono mientras blownOut sea true
       function detectBlow() {
+        requestAnimationFrame(detectBlow);
         if (blownOut) return;
+
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
         analyser.getByteFrequencyData(data);
         let lowFreqAvg = (data[0] + data[1] + data[2] + data[3]) / 4;
 
@@ -256,7 +125,6 @@ const velas = [
             flame.style.transform = `translate(-50%, -95%) skewX(${Math.sin(Date.now()/150 + index)*6}deg) scaleY(1)`;
           });
         }
-        requestAnimationFrame(detectBlow);
       }
       detectBlow();
     } catch (err) {
@@ -264,11 +132,33 @@ const velas = [
     }
   }
 
-  function manualBlow() { if (!blownOut) extinguish(); }
+  function manualBlow() {
+    if (!blownOut) extinguish();
+  }
 
   function extinguish() {
     blownOut = true;
-    document.querySelectorAll('.flame').forEach(flame => flame.style.opacity = '0');
+    const flames = document.querySelectorAll('.flame');
+    flames.forEach(flame => flame.style.opacity = '0');
+
+    const debugEl = document.getElementById('audioDebug');
+    const audioId = 'audio' + currentAudioIndex;
+    const sound = document.getElementById(audioId);
+
+    if (sound) {
+      sound.currentTime = 0;
+      sound.volume = 1.0;
+      sound.play()
+        .then(() => {
+          debugEl.innerText = ""; // Si suena bien, no muestra error
+        })
+        .catch(err => {
+          debugEl.innerText = "No sonó " + sound.src.split('/').pop() + ": " + err.message;
+        });
+    }
+
+    currentAudioIndex = (currentAudioIndex + 1) % 3;
+
     setTimeout(() => {
       document.getElementById('stage').style.display = 'none';
       document.body.style.background = '#fefce8';
@@ -277,8 +167,26 @@ const velas = [
     }, 600);
   }
 
+  function resetCandle() {
+    for (let i = 0; i < 3; i++) {
+      const a = document.getElementById('audio' + i);
+      if (a) { a.pause(); a.currentTime = 0; }
+    }
 
+    blowPower = 0;
+    document.body.style.background = '#0a0604';
+    document.body.style.color = 'white';
+    document.getElementById('wishMessage').style.display = 'none';
+    document.getElementById('stage').style.display = 'block';
 
+    document.querySelectorAll('.flame').forEach(flame => {
+      flame.style.opacity = '1';
+      flame.style.transform = 'translate(-50%, -95%) scaleY(1)';
+    });
+
+    // Liberamos blownOut al final para que detectBlow retome el control
+    blownOut = false;
+  }
 </script>
 </body>
 </html>
